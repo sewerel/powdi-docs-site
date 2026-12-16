@@ -1,0 +1,32 @@
+# Copied into dist/ on build: this is the production .htaccess on SuperHosting.
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Force https (skipped locally)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !\.test$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Add the trailing slash to page URLs
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !/$
+RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
+RewriteRule ^(.*)$ %{REQUEST_URI}/ [L,R=301]
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain
+</IfModule>
+
+<IfModule mod_headers.c>
+# Hashed build files never change: cache for a year
+<FilesMatch "^.*\.(js|css|webp|avif|png|jpg|jpeg|svg|woff2|mp4|webm)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.html$">
+Header set Cache-Control "public, max-age=300"
+</FilesMatch>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
